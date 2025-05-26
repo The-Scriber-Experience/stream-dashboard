@@ -118,10 +118,22 @@ class WebApp:
         def get_stats():
             """Get stream statistics."""
             try:
-                stats = self.stream_companion.logger.get_stream_stats()
+                # Get both file-based and database stats
+                file_stats = self.stream_companion.logger.get_stream_stats()
+                db_stats = self.stream_companion.database_manager.get_session_statistics()
+                
+                combined_stats = {
+                    **file_stats,
+                    'database': db_stats,
+                    'data_collection': {
+                        'database_enabled': True,
+                        'current_session_active': self.stream_companion.database_manager.current_session is not None
+                    }
+                }
+                
                 return jsonify({
                     'success': True,
-                    'data': stats
+                    'data': combined_stats
                 })
             except Exception as e:
                 return jsonify({

@@ -145,6 +145,9 @@ class StreamCompanion:
                     self.current_context['last_activity'] = datetime.now().isoformat()
                     self.logger.log(f"Audio transcript: {transcript}")
                     
+                    # Store audio transcript in database
+                    self.database_manager.store_audio_transcript(transcript)
+                    
                 time.sleep(0.1)  # Small delay to prevent CPU overload
                 
             except Exception as e:
@@ -165,6 +168,13 @@ class StreamCompanion:
                     
                     for msg in messages:
                         self.logger.log(f"Chat message from {msg['username']}: {msg['content']}")
+                        
+                        # Store chat message in database
+                        self.database_manager.store_chat_message(
+                            msg['username'], 
+                            msg['content'], 
+                            msg.get('platform', 'unknown')
+                        )
                 
                 time.sleep(1)  # Check for new messages every second
                 
@@ -182,6 +192,14 @@ class StreamCompanion:
                     if response:
                         self.chat_handler.send_message(response)
                         self.logger.log(f"AI response sent: {response}")
+                        
+                        # Store AI response in database
+                        self.database_manager.store_ai_response(
+                            response,
+                            response_type='auto',
+                            trigger_event='scheduled_check',
+                            context_summary=f"Chat messages: {len(self.current_context.get('chat_messages', []))}, Audio: {bool(self.current_context.get('audio_transcript'))}"
+                        )
                 
                 time.sleep(5)  # Check every 5 seconds
                 
@@ -231,6 +249,7 @@ class StreamCompanion:
             self.audio_processor.stop()
             self.chat_handler.stop()
             self.web_app.stop()
+            self.database_manager.close()
         except Exception as e:
             self.logger.log(f"Error during shutdown: {e}", "ERROR")
         
