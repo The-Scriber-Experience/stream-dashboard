@@ -15,6 +15,7 @@ from modules.audio_processor import AudioProcessor
 from modules.chat_handler import ChatHandler
 from modules.ai_responder import AIResponder
 from modules.logger import StreamLogger
+from modules.database_manager import DatabaseManager
 from web.app import WebApp
 
 class StreamCompanion:
@@ -25,6 +26,7 @@ class StreamCompanion:
         
         # Initialize modules
         self.logger = StreamLogger()
+        self.database_manager = DatabaseManager(self.logger)
         self.audio_processor = AudioProcessor(self.config['audio'], self.logger)
         self.chat_handler = ChatHandler(self.config['chat'], self.logger)
         self.ai_responder = AIResponder(self.config['ai'], self.logger)
@@ -104,6 +106,11 @@ class StreamCompanion:
         
         self.running = True
         self.logger.log("Starting StreamCompanion...")
+        
+        # Start database session for this stream
+        platform = self.config['chat'].get('platform', 'twitch')
+        channel = self.config['chat'].get('channel', 'unknown')
+        self.database_manager.start_stream_session(platform, channel)
         
         try:
             # Start background threads
