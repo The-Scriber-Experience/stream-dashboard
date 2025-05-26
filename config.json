@@ -1,0 +1,34 @@
+{
+    "audio": {
+        "device_index": null,
+        "sample_rate": 16000,
+        "chunk_size": 1024,
+        "silence_threshold": 500,
+        "min_speech_duration": 2.0
+    },
+    "chat": {
+        "platform": "twitch",
+        "username": "",
+        "oauth_token": "",
+        "channel": "",
+        "response_probability": 0.3,
+        "max_response_length": 280
+    },
+    "ai": {
+        "personality": "friendly and engaging stream companion",
+        "response_delay_min": 2,
+        "response_delay_max": 5,
+        "context_window": 10,
+        "sentiment_threshold": 0.6
+    },
+    "web": {
+        "host": "0.0.0.0",
+        "port": 5000,
+        "debug": false
+    },
+    "logging": {
+        "level": "INFO",
+        "max_file_size_mb": 10,
+        "backup_count": 3
+    }
+}

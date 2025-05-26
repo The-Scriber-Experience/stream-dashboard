@@ -1,0 +1,12 @@
+[project]
+name = "repl-nix-workspace"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.11"
+dependencies = [
+    "flask>=3.1.1",
+    "openai>=1.82.0",
+    "pyaudio>=0.2.14",
+    "requests>=2.32.3",
+    "speechrecognition>=3.14.3",
+]

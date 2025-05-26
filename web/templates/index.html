@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stream Companion Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23007acc'><path d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z'/></svg>">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>Stream Companion Dashboard</h1>
+            <p>AI-powered stream monitoring and chat assistance</p>
+            <div class="flex flex-between items-center mt-15">
+                <div class="flex items-center gap-10">
+                    <span class="status-indicator" id="app-status">
+                        <span class="status-dot"></span>
+                        Loading...
+                    </span>
+                    <span class="text-secondary">Last update: <span id="last-update">--:--:--</span></span>
+                </div>
+                <button class="btn btn-primary" id="refresh-btn">
+                    <span class="spinner" style="display: none;"></span>
+                    Refresh
+                </button>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" data-tab="overview">Overview</button>
+            <button class="tab" data-tab="chat">Chat Control</button>
+            <button class="tab" data-tab="logs">Logs</button>
+            <button class="tab" data-tab="stats">Statistics</button>
+            <button class="tab" data-tab="config">Configuration</button>
+        </div>
+
+        <!-- Overview Tab -->
+        <div id="overview" class="tab-content active">
+            <div class="dashboard-grid">
+                <!-- Audio Status Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Audio Processing</h3>
+                        <span class="status-indicator" id="audio-status">
+                            <span class="status-dot"></span>
+                            Checking...
+                        </span>
+                    </div>
+                    <div class="card-content">
+                        <div class="mb-10">
+                            <strong>Recording:</strong> <span id="audio-recording">--</span>
+                        </div>
+                        <div class="mb-15">
+                            <strong>Last Transcript:</strong>
+                            <div id="audio-last-transcript" style="font-style: italic; margin-top: 5px;">None</div>
+                        </div>
+                        <button class="btn btn-secondary btn-small" id="test-audio-btn">Test Microphone</button>
+                    </div>
+                </div>
+
+                <!-- Chat Status Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Chat Integration</h3>
+                        <span class="status-indicator" id="chat-status">
+                            <span class="status-dot"></span>
+                            Checking...
+                        </span>
+                    </div>
+                    <div class="card-content">
+                        <div class="mb-10">
+                            <strong>Platform:</strong> <span id="chat-platform">--</span>
+                        </div>
+                        <div class="mb-10">
+                            <strong>Channel:</strong> <span id="chat-channel">--</span>
+                        </div>
+                        <div class="mb-15">
+                            <strong>Viewers:</strong> <span id="viewer-count">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Status Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">AI Assistant</h3>
+                        <span class="status-indicator" id="ai-status">
+                            <span class="status-dot"></span>
+                            Checking...
+                        </span>
+                    </div>
+                    <div class="card-content">
+                        <div class="mb-10">
+                            <strong>Responses Sent:</strong> <span id="ai-response-count">--</span>
+                        </div>
+                        <div class="mb-15">
+                            <strong>Current Sentiment:</strong> <span id="ai-sentiment">--</span>
+                        </div>
+                        <button class="btn btn-secondary btn-small" id="generate-ai-btn">Generate Response</button>
+                    </div>
+                </div>
+
+                <!-- Current Context Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Current Context</h3>
+                    </div>
+                    <div class="card-content">
+                        <div class="mb-15">
+                            <strong>Audio Context:</strong>
+                            <div id="current-transcript" style="font-style: italic; margin-top: 5px; padding: 8px; background: hsl(var(--border)); border-radius: 4px;">No recent audio</div>
+                        </div>
+                        <div>
+                            <strong>Recent Messages:</strong>
+                            <div id="recent-messages" style="margin-top: 5px; padding: 8px; background: hsl(var(--border)); border-radius: 4px; max-height: 150px; overflow-y: auto;">
+                                <div class="text-center">No recent messages</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Control Tab -->
+        <div id="chat" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Manual Chat Control</h3>
+                </div>
+                <div class="card-content">
+                    <div class="form-group">
+                        <label class="form-label" for="message-input">Send Message:</label>
+                        <div class="flex gap-10">
+                            <input type="text" id="message-input" class="form-input" placeholder="Type your message here..." maxlength="280">
+                            <button class="btn btn-primary" id="send-message-btn">Send</button>
+                        </div>
+                        <small style="color: hsl(var(--text-secondary)); margin-top: 5px; display: block;">Messages are sent through the configured chat platform</small>
+                    </div>
+                    
+                    <div class="mt-20">
+                        <h4>Quick Actions</h4>
+                        <div class="flex gap-10 mt-10">
+                            <button class="btn btn-secondary" onclick="document.getElementById('message-input').value = 'Hello everyone! How is everyone doing today?'">Greeting</button>
+                            <button class="btn btn-secondary" onclick="document.getElementById('message-input').value = 'Thanks for watching! Don\\'t forget to follow for more content!'">Thank You</button>
+                            <button class="btn btn-secondary" onclick="document.getElementById('message-input').value = 'What would you like to see next?'">Question</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logs Tab -->
+        <div id="logs" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Application Logs</h3>
+                    <button class="btn btn-secondary btn-small" onclick="streamCompanionUI.loadLogs()">Refresh Logs</button>
+                </div>
+                <div class="card-content">
+                    <div id="logs-container" class="logs-container">
+                        Loading logs...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Tab -->
+        <div id="stats" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Stream Statistics</h3>
+                    <button class="btn btn-secondary btn-small" onclick="streamCompanionUI.loadStats()">Refresh Stats</button>
+                </div>
+                <div class="card-content">
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-value" id="total-transcripts">--</span>
+                            <span class="stat-label">Audio Transcripts</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="total-chat-messages">--</span>
+                            <span class="stat-label">Chat Messages</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="total-ai-responses">--</span>
+                            <span class="stat-label">AI Responses</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="total-errors">--</span>
+                            <span class="stat-label">Errors</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Configuration Tab -->
+        <div id="config" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Configuration</h3>
+                    <button class="btn btn-primary btn-small" id="save-config-btn">Save Changes</button>
+                </div>
+                <div class="card-content">
+                    <div class="alert alert-warning">
+                        <strong>Warning:</strong> Configuration changes require application restart to take effect.
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="config-editor">Configuration JSON:</label>
+                        <textarea id="config-editor" class="form-textarea" rows="20" placeholder="Loading configuration..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
